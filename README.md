@@ -10,7 +10,7 @@ python -m http.server 4173 --bind 0.0.0.0
 
 Затем откройте `http://localhost:4173`.
 
-Визуальную проверку сделал по рекомендациям [unslop](https://github.com/heydamir/unslop) от Damir Sokolovsky; внешний код и runtime-зависимости не добавлялись.
+При визуальных правках учитывались рекомендации [unslop](https://github.com/heydamir/unslop) от Damir Sokolovsky. Полная браузерная визуальная проверка не проводилась; внешний код и runtime-зависимости не добавлялись.
 
 ## Перед публикацией
 

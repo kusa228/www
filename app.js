@@ -40,7 +40,6 @@ let selectedCity = 'bryansk';
 
 const formatPrice = (value) => `${new Intl.NumberFormat('ru-RU').format(value)} ₽`;
 const cityChoiceButtons = [...document.querySelectorAll('[data-city-choice]')];
-const courseCitySelect = document.querySelector('#course-city');
 const courseServiceSelect = document.querySelector('#course-service');
 const courseDurationSelect = document.querySelector('#course-duration');
 const courseDurationLabel = document.querySelector('label[for="course-duration"]');
@@ -118,10 +117,10 @@ function updatePriceList() {
     card.classList.toggle('is-selected', card.dataset.cityCard === selectedCity);
   });
 
-  const contactAddress = document.querySelector('[data-contact-address]');
-  const contactMap = document.querySelector('[data-contact-map]');
-  if (contactAddress) contactAddress.textContent = city.address;
-  if (contactMap) contactMap.href = city.map;
+  const bookingAddress = document.querySelector('[data-booking-address]');
+  const bookingMap = document.querySelector('[data-booking-map]');
+  if (bookingAddress) bookingAddress.textContent = city.address;
+  if (bookingMap) bookingMap.href = city.map;
 }
 
 function updateCoursePrices() {
@@ -169,7 +168,7 @@ function updateCoursePrices() {
         ? `${sessionCount} ${sessionWord} · ориентир с учётом скидки`
         : `${sessionCount} ${sessionWord} · скидка ${discount}% уже учтена`;
     }
-    if (button) button.innerHTML = 'Выбрать курс <span aria-hidden="true">↗</span>';
+    if (button) button.innerHTML = 'Демо-покупка <span aria-hidden="true">↗</span>';
   });
 }
 
@@ -182,7 +181,6 @@ function updateCity(city, syncRequest = true) {
     button.setAttribute('aria-pressed', String(active));
   });
   if (syncRequest) requestCitySelect.value = city;
-  if (courseCitySelect) courseCitySelect.value = city;
   updatePriceList();
   updateCourseDuration();
   updateRequestCourseOptions();
@@ -291,11 +289,10 @@ async function shareOrCopyMessage(message) {
   }
 }
 
-// City controls are shared by the price table, courses and request form.
+// City controls keep the price table, course calculations and request form in sync.
 cityChoiceButtons.forEach((button) => {
   button.addEventListener('click', () => updateCity(button.dataset.cityChoice));
 });
-courseCitySelect?.addEventListener('change', () => updateCity(courseCitySelect.value));
 requestCitySelect?.addEventListener('change', () => updateCity(requestCitySelect.value, false));
 courseServiceSelect?.addEventListener('change', updateCourseDuration);
 courseDurationSelect?.addEventListener('change', updateCoursePrices);
@@ -306,23 +303,98 @@ requestCourseSelect?.addEventListener('change', () => {
   }
 });
 
-// Choosing a course carries the current options into the booking message.
+// Moscow course cards open a payment-free purchase demonstration.
+const courseDemoDialog = document.querySelector('#course-demo-dialog');
+const courseDemoSummary = document.querySelector('#course-demo-summary');
+const courseDemoStart = document.querySelector('#course-demo-start');
+const courseDemoDelivery = document.querySelector('#course-demo-delivery');
+const courseDemoLinkResult = document.querySelector('#course-demo-link-result');
+const courseDemoFileLink = document.querySelector('#course-demo-file-link');
+const courseDemoLinkFeedback = document.querySelector('#course-demo-link-feedback');
+
+function resetCourseDemo() {
+  if (courseDemoStart) courseDemoStart.hidden = false;
+  if (courseDemoDelivery) courseDemoDelivery.hidden = true;
+  if (courseDemoLinkResult) courseDemoLinkResult.hidden = true;
+  if (courseDemoLinkFeedback) courseDemoLinkFeedback.textContent = 'Файл является демонстрационной заглушкой и не содержит программы курса.';
+}
+
 document.querySelectorAll('[data-course-request]').forEach((button) => {
   button.addEventListener('click', () => {
     const card = button.closest('.course-card');
-    if (!card || !requestCourseSelect) return;
+    if (!card) return;
     const isMoscow = selectedCity === 'moscow';
-    const courseKey = `course-${Math.ceil(Number(card.dataset.courseCount) / 3)}`;
+    const service = courseServiceSelect?.value || 'massage';
+    const duration = courseDurationSelect?.value || '30';
+    const sessionCount = Number(card.dataset.courseCount);
+
+    if (isMoscow && courseDemoDialog && typeof courseDemoDialog.showModal === 'function') {
+      const courseWord = sessionCount === 3 ? 'сеанса' : 'сеансов';
+      const serviceLabel = courseServiceSelect?.selectedOptions[0]?.textContent.trim().toLowerCase() || 'массаж';
+      const durationLabel = service === 'combined'
+        ? 'длительность по согласованию'
+        : (courseDurationSelect?.selectedOptions[0]?.textContent.trim().toLowerCase() || `до ${duration} минут`);
+      const priceLabel = card.querySelector('[data-course-price]')?.textContent.trim() || '';
+      if (courseDemoSummary) {
+        courseDemoSummary.textContent = `Курс: ${sessionCount} ${courseWord} · Москва · ${serviceLabel} · ${durationLabel} · ${priceLabel}`;
+      }
+      resetCourseDemo();
+      courseDemoDialog.showModal();
+      return;
+    }
+
+    // In Bryansk courses are not sold; keep the booking shortcut for a single session.
+    if (!requestCourseSelect || !requestCitySelect || !requestServiceSelect || !requestDurationSelect) return;
     requestCitySelect.value = selectedCity;
-    requestServiceSelect.value = courseServiceSelect.value;
+    requestServiceSelect.value = service;
     updateRequestFields();
-    if (isMoscow) requestCourseSelect.value = courseKey;
-    else requestCourseSelect.value = 'single';
-    if (courseServiceSelect.value !== 'combined') requestDurationSelect.value = courseDurationSelect.value;
+    requestCourseSelect.value = 'single';
+    if (service !== 'combined') requestDurationSelect.value = duration;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.querySelector('#contacts')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    document.querySelector('#booking')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
   });
 });
+
+document.querySelector('#course-demo-simulate')?.addEventListener('click', () => {
+  if (courseDemoStart) courseDemoStart.hidden = true;
+  if (courseDemoDelivery) courseDemoDelivery.hidden = false;
+});
+
+document.querySelectorAll('[data-course-demo-close]').forEach((button) => {
+  button.addEventListener('click', () => courseDemoDialog?.close());
+});
+courseDemoDialog?.addEventListener('click', (event) => {
+  if (event.target === courseDemoDialog) courseDemoDialog.close();
+});
+
+async function copyDemoCourseLink() {
+  if (!courseDemoFileLink || !courseDemoLinkFeedback) return;
+  const url = new URL(courseDemoFileLink.getAttribute('href'), document.baseURI).href;
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+    await navigator.clipboard.writeText(url);
+    courseDemoLinkFeedback.textContent = 'Ссылка показана и скопирована в буфер обмена.';
+  } catch {
+    const fallback = document.createElement('textarea');
+    fallback.value = url;
+    fallback.setAttribute('readonly', '');
+    fallback.style.position = 'fixed';
+    fallback.style.opacity = '0';
+    document.body.append(fallback);
+    fallback.select();
+    const copied = document.execCommand('copy');
+    fallback.remove();
+    courseDemoLinkFeedback.textContent = copied
+      ? 'Ссылка показана и скопирована в буфер обмена.'
+      : 'Ссылка показана выше. Скопируйте её вручную или откройте файл по этой ссылке.';
+  }
+}
+
+document.querySelector('#course-demo-get-link')?.addEventListener('click', async () => {
+  if (courseDemoLinkResult) courseDemoLinkResult.hidden = false;
+  await copyDemoCourseLink();
+});
+document.querySelector('#course-demo-copy-link')?.addEventListener('click', copyDemoCourseLink);
 
 const requestForm = document.querySelector('#request-form');
 requestForm?.addEventListener('submit', async (event) => {
