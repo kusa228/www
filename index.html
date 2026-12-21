@@ -352,23 +352,15 @@
           <label class="form-field" for="product-buyer-email">Электронная почта
             <input id="product-buyer-email" name="email" type="email" autocomplete="email" required placeholder="name@example.com" />
           </label>
-          <p class="product-demo-note">Демо-форма: данные не отправляются и не сохраняются. Реальной оплаты пока нет.</p>
+          <p class="product-demo-note">Тестовая форма: данные не отправляются на сервер и не сохраняются. Нажатие на кнопку имитирует успешную оплату без списания денег.</p>
           <div class="course-demo-actions">
-            <button class="button button--dark" type="submit">Продолжить</button>
+            <button class="button button--dark" type="submit">Отправить тестовую форму</button>
             <button class="button button--outline" type="button" data-product-checkout-close>Отмена</button>
           </div>
         </form>
 
-        <section class="course-demo-step" id="product-demo-payment" hidden>
-          <p><strong>Оплата ещё не подключена.</strong> Нажмите ниже, чтобы проверить следующий шаг без списания денег.</p>
-          <div class="course-demo-actions">
-            <button class="button button--dark" type="button" id="product-demo-pay">Сымитировать успешную оплату</button>
-            <button class="button button--outline" type="button" id="product-demo-back">Вернуться к форме</button>
-          </div>
-        </section>
-
         <section class="course-demo-step" id="product-demo-delivery" hidden>
-          <p><strong>Демо-оплата завершена — деньги не списывались.</strong> Выберите, как получить тестовый файл.</p>
+          <p><strong>Тестовая форма обработана. Демо-оплата прошла — деньги не списывались.</strong> Файл уже готов: скачайте его или получите ссылку.</p>
           <div class="course-demo-actions">
             <a class="button button--dark" id="product-demo-download" href="downloads/demo-back-massage.txt" download="demo-back-massage.txt">Скачать файл</a>
             <button class="button button--outline" type="button" id="product-demo-get-link">Получить ссылку</button>

@@ -197,7 +197,6 @@ requestServiceSelect?.addEventListener('change', updateRequestFields);
 const productCheckoutDialog = document.querySelector('#product-checkout-dialog');
 const productCheckoutForm = document.querySelector('#product-checkout-form');
 const productCheckoutSummary = document.querySelector('#product-checkout-summary');
-const productDemoPayment = document.querySelector('#product-demo-payment');
 const productDemoDelivery = document.querySelector('#product-demo-delivery');
 const productDemoDownload = document.querySelector('#product-demo-download');
 const productDemoLinkResult = document.querySelector('#product-demo-link-result');
@@ -208,7 +207,6 @@ let selectedDigitalProduct = null;
 function resetProductCheckout() {
   productCheckoutForm?.reset();
   if (productCheckoutForm) productCheckoutForm.hidden = false;
-  if (productDemoPayment) productDemoPayment.hidden = true;
   if (productDemoDelivery) productDemoDelivery.hidden = true;
   if (productDemoLinkResult) productDemoLinkResult.hidden = true;
   if (productDemoLinkFeedback) productDemoLinkFeedback.textContent = 'Файл — демонстрационная заглушка, видео в нём нет.';
@@ -235,19 +233,6 @@ document.querySelectorAll('[data-product-buy]').forEach((button) => {
 productCheckoutForm?.addEventListener('submit', (event) => {
   event.preventDefault();
   if (!selectedDigitalProduct) return;
-  productCheckoutForm.hidden = true;
-  if (productDemoPayment) productDemoPayment.hidden = false;
-});
-
-document.querySelector('#product-demo-back')?.addEventListener('click', () => {
-  if (productDemoPayment) productDemoPayment.hidden = true;
-  if (productCheckoutForm) productCheckoutForm.hidden = false;
-});
-
-document.querySelector('#product-demo-pay')?.addEventListener('click', () => {
-  if (!selectedDigitalProduct) return;
-  if (productDemoPayment) productDemoPayment.hidden = true;
-  if (productDemoDelivery) productDemoDelivery.hidden = false;
   if (productDemoDownload) {
     productDemoDownload.href = selectedDigitalProduct.file;
     productDemoDownload.download = selectedDigitalProduct.filename;
@@ -256,6 +241,8 @@ document.querySelector('#product-demo-pay')?.addEventListener('click', () => {
     productDemoFileLink.href = selectedDigitalProduct.file;
     productDemoFileLink.textContent = selectedDigitalProduct.file;
   }
+  productCheckoutForm.hidden = true;
+  if (productDemoDelivery) productDemoDelivery.hidden = false;
 });
 
 document.querySelectorAll('[data-product-checkout-close]').forEach((button) => {
