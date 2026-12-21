@@ -40,13 +40,9 @@ let selectedCity = 'bryansk';
 
 const formatPrice = (value) => `${new Intl.NumberFormat('ru-RU').format(value)} ₽`;
 const cityChoiceButtons = [...document.querySelectorAll('[data-city-choice]')];
-const courseServiceSelect = document.querySelector('#course-service');
-const courseDurationSelect = document.querySelector('#course-duration');
-const courseDurationLabel = document.querySelector('label[for="course-duration"]');
 const requestCitySelect = document.querySelector('#request-city');
 const requestServiceSelect = document.querySelector('#request-service');
 const requestDurationSelect = document.querySelector('#request-duration');
-const requestCourseSelect = document.querySelector('#request-course');
 const requestDetailsRow = document.querySelector('#request-details-row');
 const feedback = document.querySelector('#form-feedback');
 
@@ -71,27 +67,6 @@ function fillDurationSelect(select, service, preferredValue) {
   select.value = available.includes(Number(previous)) ? String(previous) : String(available[0]);
 }
 
-function updateCourseDuration() {
-  if (!courseServiceSelect || !courseDurationSelect) return;
-  const service = courseServiceSelect.value;
-  const previous = courseDurationSelect.value;
-  fillDurationSelect(courseDurationSelect, service, previous);
-  if (courseDurationLabel) {
-    courseDurationLabel.textContent = service === 'combined' ? 'Длительность' : 'Длительность сеанса';
-  }
-  const hint = document.querySelector('#course-control-note');
-  if (hint) {
-    if (selectedCity === 'bryansk') {
-      hint.textContent = 'В Брянске абонементов нет. Выберите разовые занятия по прайсу выше.';
-    } else if (service === 'combined') {
-      hint.textContent = 'Абонементы действуют в Москве. Комбинированный формат и длительность согласуем отдельно.';
-    } else {
-      hint.textContent = 'Абонементы доступны в Москве. Скидка зависит от количества сеансов.';
-    }
-  }
-  updateCoursePrices();
-}
-
 function updatePriceList() {
   const city = priceBook[selectedCity];
   const massageKeys = [30, 60, 90, 120];
@@ -107,11 +82,7 @@ function updatePriceList() {
   if (combined) combined.textContent = `от ${formatPrice(city.rates.combined)}`;
 
   const note = document.querySelector('#city-price-note');
-  if (note) {
-    note.textContent = selectedCity === 'moscow'
-      ? 'В Москве доступны абонементы: 3 сеанса — скидка 10%, 6 — 15%, 9 — 20%. Запись — минимум за один день.'
-      : 'В Брянске абонементов нет. Запись — минимум за один день.';
-  }
+  if (note) note.textContent = 'Приём по предварительной записи, минимум за один день.';
 
   document.querySelectorAll('[data-city-card]').forEach((card) => {
     card.classList.toggle('is-selected', card.dataset.cityCard === selectedCity);
@@ -121,55 +92,6 @@ function updatePriceList() {
   const bookingMap = document.querySelector('[data-booking-map]');
   if (bookingAddress) bookingAddress.textContent = city.address;
   if (bookingMap) bookingMap.href = city.map;
-}
-
-function updateCoursePrices() {
-  const city = priceBook[selectedCity];
-  const service = courseServiceSelect?.value || 'massage';
-  const duration = courseDurationSelect?.value || '30';
-  const isMoscow = selectedCity === 'moscow';
-
-  document.querySelectorAll('.course-card').forEach((card) => {
-    const sessionCount = Number(card.dataset.courseCount);
-    const discount = Number(card.dataset.discount);
-    const price = card.querySelector('[data-course-price]');
-    const label = card.querySelector('.course-value-label');
-    const note = card.querySelector('[data-course-note]');
-    const stamp = card.querySelector('.course-stamp');
-    const button = card.querySelector('[data-course-request]');
-
-    card.classList.toggle('is-unavailable', !isMoscow);
-    if (!isMoscow) {
-      if (stamp) {
-        stamp.textContent = 'Москва';
-        stamp.setAttribute('aria-label', `Скидка ${discount}% доступна только в Москве`);
-      }
-      if (label) label.textContent = 'Условия в Брянске';
-      if (price) price.textContent = 'Абонементов нет';
-      if (note) note.textContent = 'Можно выбрать разовые занятия по прайсу';
-      if (button) button.innerHTML = 'Выбрать формат <span aria-hidden="true">↗</span>';
-      return;
-    }
-
-    const basePrice = service === 'combined'
-      ? city.rates.combined
-      : city.rates[service][Number(duration)];
-    const courseTotal = Math.round(basePrice * sessionCount * (100 - discount) / 100);
-    const sessionWord = sessionCount === 3 ? 'сеанса' : 'сеансов';
-    const prefix = service === 'combined' ? 'от ' : '';
-    if (stamp) {
-      stamp.textContent = `−${discount}%`;
-      stamp.setAttribute('aria-label', `Скидка ${discount}%`);
-    }
-    if (label) label.textContent = 'Стоимость в Москве';
-    if (price) price.textContent = `${prefix}${formatPrice(courseTotal)}`;
-    if (note) {
-      note.textContent = service === 'combined'
-        ? `${sessionCount} ${sessionWord} · ориентир с учётом скидки`
-        : `${sessionCount} ${sessionWord} · скидка ${discount}% уже учтена`;
-    }
-    if (button) button.innerHTML = 'Демо-покупка <span aria-hidden="true">↗</span>';
-  });
 }
 
 function updateCity(city, syncRequest = true) {
@@ -182,20 +104,6 @@ function updateCity(city, syncRequest = true) {
   });
   if (syncRequest) requestCitySelect.value = city;
   updatePriceList();
-  updateCourseDuration();
-  updateRequestCourseOptions();
-}
-
-function updateRequestCourseOptions() {
-  if (!requestCourseSelect) return;
-  const service = requestServiceSelect?.value || 'massage';
-  const canChooseCourse = selectedCity === 'moscow' && ['massage', 'fitness', 'combined'].includes(service);
-  [...requestCourseSelect.options].forEach((option) => {
-    option.disabled = option.value !== 'single' && !canChooseCourse;
-  });
-  if (!canChooseCourse && requestCourseSelect.value !== 'single') {
-    requestCourseSelect.value = 'single';
-  }
 }
 
 function updateRequestFields() {
@@ -206,8 +114,6 @@ function updateRequestFields() {
   if (requestDetailsRow) requestDetailsRow.hidden = isGoodsInquiry;
   const requestDateField = document.querySelector('.request-date-field');
   if (requestDateField) requestDateField.hidden = isGoodsInquiry;
-  if (isGoodsInquiry && requestCourseSelect) requestCourseSelect.value = 'single';
-  updateRequestCourseOptions();
 }
 
 function initDateField() {
@@ -229,9 +135,7 @@ function buildRequestMessage() {
   const service = requestServiceSelect?.value || 'massage';
   const name = document.querySelector('#request-name')?.value.trim();
   const dateValue = document.querySelector('#request-date')?.value;
-  const courseValue = requestCourseSelect?.value || 'single';
   const duration = requestDurationSelect?.value;
-  const isMoscow = requestCitySelect?.value === 'moscow';
 
   if (service === 'goods') {
     return `Здравствуйте, Максим.${name ? ` Меня зовут ${name}.` : ''} Хочу уточнить, какие товары или средства для домашнего восстановления вы рекомендуете. Подскажите, пожалуйста.`;
@@ -239,20 +143,13 @@ function buildRequestMessage() {
 
   const serviceName = serviceNames[service] || serviceNames.massage;
   const durationText = duration === 'agreed' ? 'согласуем длительность заранее' : `до ${duration} минут`;
-  const courseLabels = {
-    'course-1': 'Курс 1 — 3 сеанса',
-    'course-2': 'Курс 2 — 6 сеансов',
-    'course-3': 'Курс 3 — 9 сеансов',
-  };
-  const selectedCourse = isMoscow ? courseLabels[courseValue] : '';
   const dateText = dateValue
     ? ` Предпочтительная дата — ${new Date(`${dateValue}T00:00:00`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}.`
     : '';
   const clientName = name ? ` Меня зовут ${name}.` : '';
-  const courseText = selectedCourse ? ` Интересует ${selectedCourse.toLowerCase()}.` : '';
   const durationLine = service === 'combined' ? '' : `, длительность — ${durationText}`;
 
-  return `Здравствуйте, Максим.${clientName} Хочу записаться в ${city.cityName} на ${serviceName}${durationLine}.${courseText}${dateText} Подскажите, пожалуйста, свободное время.`;
+  return `Здравствуйте, Максим.${clientName} Хочу записаться в ${city.cityName} на ${serviceName}${durationLine}.${dateText} Подскажите, пожалуйста, свободное время.`;
 }
 
 async function shareOrCopyMessage(message) {
@@ -289,91 +186,92 @@ async function shareOrCopyMessage(message) {
   }
 }
 
-// City controls keep the price table, course calculations and request form in sync.
+// City controls keep the price table and appointment form in sync.
 cityChoiceButtons.forEach((button) => {
   button.addEventListener('click', () => updateCity(button.dataset.cityChoice));
 });
 requestCitySelect?.addEventListener('change', () => updateCity(requestCitySelect.value, false));
-courseServiceSelect?.addEventListener('change', updateCourseDuration);
-courseDurationSelect?.addEventListener('change', updateCoursePrices);
 requestServiceSelect?.addEventListener('change', updateRequestFields);
-requestCourseSelect?.addEventListener('change', () => {
-  if (selectedCity !== 'moscow' && requestCourseSelect.value !== 'single') {
-    requestCourseSelect.value = 'single';
-  }
-});
 
-// Moscow course cards open a payment-free purchase demonstration.
-const courseDemoDialog = document.querySelector('#course-demo-dialog');
-const courseDemoSummary = document.querySelector('#course-demo-summary');
-const courseDemoStart = document.querySelector('#course-demo-start');
-const courseDemoDelivery = document.querySelector('#course-demo-delivery');
-const courseDemoLinkResult = document.querySelector('#course-demo-link-result');
-const courseDemoFileLink = document.querySelector('#course-demo-file-link');
-const courseDemoLinkFeedback = document.querySelector('#course-demo-link-feedback');
+// Digital products use a front-end-only checkout demo until a real payment provider is configured.
+const productCheckoutDialog = document.querySelector('#product-checkout-dialog');
+const productCheckoutForm = document.querySelector('#product-checkout-form');
+const productCheckoutSummary = document.querySelector('#product-checkout-summary');
+const productDemoPayment = document.querySelector('#product-demo-payment');
+const productDemoDelivery = document.querySelector('#product-demo-delivery');
+const productDemoDownload = document.querySelector('#product-demo-download');
+const productDemoLinkResult = document.querySelector('#product-demo-link-result');
+const productDemoFileLink = document.querySelector('#product-demo-file-link');
+const productDemoLinkFeedback = document.querySelector('#product-demo-link-feedback');
+let selectedDigitalProduct = null;
 
-function resetCourseDemo() {
-  if (courseDemoStart) courseDemoStart.hidden = false;
-  if (courseDemoDelivery) courseDemoDelivery.hidden = true;
-  if (courseDemoLinkResult) courseDemoLinkResult.hidden = true;
-  if (courseDemoLinkFeedback) courseDemoLinkFeedback.textContent = 'Файл является демонстрационной заглушкой и не содержит программы курса.';
+function resetProductCheckout() {
+  productCheckoutForm?.reset();
+  if (productCheckoutForm) productCheckoutForm.hidden = false;
+  if (productDemoPayment) productDemoPayment.hidden = true;
+  if (productDemoDelivery) productDemoDelivery.hidden = true;
+  if (productDemoLinkResult) productDemoLinkResult.hidden = true;
+  if (productDemoLinkFeedback) productDemoLinkFeedback.textContent = 'Файл — демонстрационная заглушка, видео в нём нет.';
 }
 
-document.querySelectorAll('[data-course-request]').forEach((button) => {
+document.querySelectorAll('[data-product-buy]').forEach((button) => {
   button.addEventListener('click', () => {
-    const card = button.closest('.course-card');
-    if (!card) return;
-    const isMoscow = selectedCity === 'moscow';
-    const service = courseServiceSelect?.value || 'massage';
-    const duration = courseDurationSelect?.value || '30';
-    const sessionCount = Number(card.dataset.courseCount);
-
-    if (isMoscow && courseDemoDialog && typeof courseDemoDialog.showModal === 'function') {
-      const courseWord = sessionCount === 3 ? 'сеанса' : 'сеансов';
-      const serviceLabel = courseServiceSelect?.selectedOptions[0]?.textContent.trim().toLowerCase() || 'массаж';
-      const durationLabel = service === 'combined'
-        ? 'длительность по согласованию'
-        : (courseDurationSelect?.selectedOptions[0]?.textContent.trim().toLowerCase() || `до ${duration} минут`);
-      const priceLabel = card.querySelector('[data-course-price]')?.textContent.trim() || '';
-      if (courseDemoSummary) {
-        courseDemoSummary.textContent = `Курс: ${sessionCount} ${courseWord} · Москва · ${serviceLabel} · ${durationLabel} · ${priceLabel}`;
-      }
-      resetCourseDemo();
-      courseDemoDialog.showModal();
-      return;
+    const card = button.closest('[data-product-title]');
+    if (!card || !productCheckoutDialog || typeof productCheckoutDialog.showModal !== 'function') return;
+    selectedDigitalProduct = {
+      title: card.dataset.productTitle,
+      file: card.dataset.productFile,
+      filename: card.dataset.productFilename,
+    };
+    if (!selectedDigitalProduct.title || !selectedDigitalProduct.file || !selectedDigitalProduct.filename) return;
+    if (productCheckoutSummary) {
+      productCheckoutSummary.textContent = `${selectedDigitalProduct.title} · демонстрационный товар`;
     }
-
-    // In Bryansk courses are not sold; keep the booking shortcut for a single session.
-    if (!requestCourseSelect || !requestCitySelect || !requestServiceSelect || !requestDurationSelect) return;
-    requestCitySelect.value = selectedCity;
-    requestServiceSelect.value = service;
-    updateRequestFields();
-    requestCourseSelect.value = 'single';
-    if (service !== 'combined') requestDurationSelect.value = duration;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.querySelector('#booking')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    resetProductCheckout();
+    productCheckoutDialog.showModal();
   });
 });
 
-document.querySelector('#course-demo-simulate')?.addEventListener('click', () => {
-  if (courseDemoStart) courseDemoStart.hidden = true;
-  if (courseDemoDelivery) courseDemoDelivery.hidden = false;
+productCheckoutForm?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!selectedDigitalProduct) return;
+  productCheckoutForm.hidden = true;
+  if (productDemoPayment) productDemoPayment.hidden = false;
 });
 
-document.querySelectorAll('[data-course-demo-close]').forEach((button) => {
-  button.addEventListener('click', () => courseDemoDialog?.close());
-});
-courseDemoDialog?.addEventListener('click', (event) => {
-  if (event.target === courseDemoDialog) courseDemoDialog.close();
+document.querySelector('#product-demo-back')?.addEventListener('click', () => {
+  if (productDemoPayment) productDemoPayment.hidden = true;
+  if (productCheckoutForm) productCheckoutForm.hidden = false;
 });
 
-async function copyDemoCourseLink() {
-  if (!courseDemoFileLink || !courseDemoLinkFeedback) return;
-  const url = new URL(courseDemoFileLink.getAttribute('href'), document.baseURI).href;
+document.querySelector('#product-demo-pay')?.addEventListener('click', () => {
+  if (!selectedDigitalProduct) return;
+  if (productDemoPayment) productDemoPayment.hidden = true;
+  if (productDemoDelivery) productDemoDelivery.hidden = false;
+  if (productDemoDownload) {
+    productDemoDownload.href = selectedDigitalProduct.file;
+    productDemoDownload.download = selectedDigitalProduct.filename;
+  }
+  if (productDemoFileLink) {
+    productDemoFileLink.href = selectedDigitalProduct.file;
+    productDemoFileLink.textContent = selectedDigitalProduct.file;
+  }
+});
+
+document.querySelectorAll('[data-product-checkout-close]').forEach((button) => {
+  button.addEventListener('click', () => productCheckoutDialog?.close());
+});
+productCheckoutDialog?.addEventListener('click', (event) => {
+  if (event.target === productCheckoutDialog) productCheckoutDialog.close();
+});
+
+async function copyProductFileLink() {
+  if (!productDemoFileLink || !productDemoLinkFeedback) return;
+  const url = new URL(productDemoFileLink.getAttribute('href'), document.baseURI).href;
   try {
     if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
     await navigator.clipboard.writeText(url);
-    courseDemoLinkFeedback.textContent = 'Ссылка показана и скопирована в буфер обмена.';
+    productDemoLinkFeedback.textContent = 'Ссылка скопирована в буфер обмена. Файл всё ещё является демонстрационной заглушкой.';
   } catch {
     const fallback = document.createElement('textarea');
     fallback.value = url;
@@ -384,17 +282,17 @@ async function copyDemoCourseLink() {
     fallback.select();
     const copied = document.execCommand('copy');
     fallback.remove();
-    courseDemoLinkFeedback.textContent = copied
-      ? 'Ссылка показана и скопирована в буфер обмена.'
-      : 'Ссылка показана выше. Скопируйте её вручную или откройте файл по этой ссылке.';
+    productDemoLinkFeedback.textContent = copied
+      ? 'Ссылка скопирована в буфер обмена. Файл всё ещё является демонстрационной заглушкой.'
+      : 'Ссылка показана выше. Скопируйте её вручную или откройте файл по ссылке.';
   }
 }
 
-document.querySelector('#course-demo-get-link')?.addEventListener('click', async () => {
-  if (courseDemoLinkResult) courseDemoLinkResult.hidden = false;
-  await copyDemoCourseLink();
+document.querySelector('#product-demo-get-link')?.addEventListener('click', async () => {
+  if (productDemoLinkResult) productDemoLinkResult.hidden = false;
+  await copyProductFileLink();
 });
-document.querySelector('#course-demo-copy-link')?.addEventListener('click', copyDemoCourseLink);
+document.querySelector('#product-demo-copy-link')?.addEventListener('click', copyProductFileLink);
 
 const requestForm = document.querySelector('#request-form');
 requestForm?.addEventListener('submit', async (event) => {

@@ -32,7 +32,7 @@
         <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
           <a href="#about">О мастере</a>
           <a href="#prices">Адреса и цены</a>
-          <a href="#courses">Курсы</a>
+          <a href="#courses">Материалы</a>
           <a href="#goods">Товары</a>
           <a href="#booking">Запись на сеанс</a>
         </nav>
@@ -208,7 +208,7 @@
                 <div><h3>Комбинированный сеанс</h3><p>Массаж и фитнес в одном занятии. Длительность и состав согласуем заранее.</p></div>
                 <strong data-price="combined">от 1 000 ₽</strong>
               </article>
-              <p class="price-note" id="city-price-note">В Брянске абонементов нет. Запись — минимум за один день.</p>
+              <p class="price-note" id="city-price-note">Приём по предварительной записи, минимум за один день.</p>
             </div>
 
             <div class="addresses-column">
@@ -234,57 +234,36 @@
       <section class="courses-section page-width" id="courses" aria-labelledby="courses-title">
         <div class="section-heading section-heading--split">
           <div>
-            <p class="eyebrow">Курсы</p>
-            <h2 id="courses-title">Три курса<br /><em>на выбор.</em></h2>
+            <p class="eyebrow">Видеоматериалы</p>
+            <h2 id="courses-title">Три материала<br /><em>для практики.</em></h2>
           </div>
-          <p class="section-lead">Выберите формат и длительность — цена курса в Москве пересчитается автоматически. Город для расчёта выберите в разделе <a class="inline-link" href="#prices">«Адреса и цены»</a>.</p>
+          <p class="section-lead">Выберите цифровой материал и нажмите «Купить материал». Сейчас карточки и покупка демонстрационные: реальные видео, цены и приём платежей ещё не подключены.</p>
         </div>
 
-        <div class="course-controls">
-          <div class="course-control">
-            <label for="course-service">Формат занятий</label>
-            <select id="course-service">
-              <option value="massage">Массаж</option>
-              <option value="fitness">Фитнес</option>
-              <option value="combined">Комбинированный сеанс</option>
-            </select>
-          </div>
-          <div class="course-control" id="course-duration-wrap">
-            <label for="course-duration">Длительность сеанса</label>
-            <select id="course-duration">
-              <option value="30">До 30 минут</option>
-              <option value="60">До 60 минут</option>
-              <option value="90">До 90 минут</option>
-              <option value="120">До 120 минут</option>
-            </select>
-          </div>
-          <p class="course-control-note" id="course-control-note">Скидки действуют на абонементы в Москве. В Брянске абонементов нет.</p>
-        </div>
-
-        <div class="course-grid" aria-live="polite">
-          <article class="course-card" data-course-count="3" data-discount="10">
-            <div class="course-card-head"><span class="course-kicker">Пакет · 3 занятия</span><span class="course-stamp">−10%</span></div>
-            <h3>Курс 1</h3>
-            <p class="course-description">Один выбранный формат занятий</p>
-            <div class="course-value"><span class="course-value-label">Стоимость в Москве</span><strong data-course-price>6 750 ₽</strong><span class="course-value-note" data-course-note>3 сеанса · цена курса с учётом скидки</span></div>
-            <div class="course-card-foot"><button type="button" class="course-link" data-course-request>Выбрать курс <span aria-hidden="true">↗</span></button></div>
+        <div class="course-grid product-grid">
+          <article class="course-card product-card" data-product-title="Массаж спины: базовые приёмы" data-product-file="downloads/demo-back-massage.txt" data-product-filename="demo-back-massage.txt">
+            <div class="course-card-head"><span class="course-kicker">Видео-урок · демо-товар</span><span class="course-stamp" aria-label="Демо-товар 1">01</span></div>
+            <h3>Массаж спины:<br />базовые приёмы</h3>
+            <p class="course-description">Пример цифрового материала. Видео и цена будут добавлены перед запуском продаж.</p>
+            <div class="product-card-meta"><span>Тестовый файл-пустышка</span><span>Без реальной оплаты</span></div>
+            <div class="course-card-foot"><button type="button" class="course-link" data-product-buy>Купить материал <span aria-hidden="true">↗</span></button></div>
           </article>
-          <article class="course-card course-card--featured" data-course-count="6" data-discount="15">
-            <div class="course-card-head"><span class="course-kicker">Пакет · 6 занятий</span><span class="course-stamp">−15%</span></div>
-            <h3>Курс 2</h3>
-            <p class="course-description">Один выбранный формат занятий</p>
-            <div class="course-value"><span class="course-value-label">Стоимость в Москве</span><strong data-course-price>12 750 ₽</strong><span class="course-value-note" data-course-note>6 сеансов · цена курса с учётом скидки</span></div>
-            <div class="course-card-foot"><button type="button" class="course-link" data-course-request>Выбрать курс <span aria-hidden="true">↗</span></button></div>
+          <article class="course-card product-card" data-product-title="Самомассаж шеи и плеч" data-product-file="downloads/demo-neck-shoulders.txt" data-product-filename="demo-neck-shoulders.txt">
+            <div class="course-card-head"><span class="course-kicker">Видео-урок · демо-товар</span><span class="course-stamp" aria-label="Демо-товар 2">02</span></div>
+            <h3>Самомассаж<br />шеи и плеч</h3>
+            <p class="course-description">Пример цифрового материала. Видео и цена будут добавлены перед запуском продаж.</p>
+            <div class="product-card-meta"><span>Тестовый файл-пустышка</span><span>Без реальной оплаты</span></div>
+            <div class="course-card-foot"><button type="button" class="course-link" data-product-buy>Купить материал <span aria-hidden="true">↗</span></button></div>
           </article>
-          <article class="course-card" data-course-count="9" data-discount="20">
-            <div class="course-card-head"><span class="course-kicker">Пакет · 9 занятий</span><span class="course-stamp">−20%</span></div>
-            <h3>Курс 3</h3>
-            <p class="course-description">Один выбранный формат занятий</p>
-            <div class="course-value"><span class="course-value-label">Стоимость в Москве</span><strong data-course-price>18 000 ₽</strong><span class="course-value-note" data-course-note>9 сеансов · цена курса с учётом скидки</span></div>
-            <div class="course-card-foot"><button type="button" class="course-link" data-course-request>Выбрать курс <span aria-hidden="true">↗</span></button></div>
+          <article class="course-card product-card" data-product-title="Основы классического массажа" data-product-file="downloads/demo-classic-massage.txt" data-product-filename="demo-classic-massage.txt">
+            <div class="course-card-head"><span class="course-kicker">Видео-урок · демо-товар</span><span class="course-stamp" aria-label="Демо-товар 3">03</span></div>
+            <h3>Основы классического массажа</h3>
+            <p class="course-description">Пример цифрового материала. Видео и цена будут добавлены перед запуском продаж.</p>
+            <div class="product-card-meta"><span>Тестовый файл-пустышка</span><span>Без реальной оплаты</span></div>
+            <div class="course-card-foot"><button type="button" class="course-link" data-product-buy>Купить материал <span aria-hidden="true">↗</span></button></div>
           </article>
         </div>
-        <div class="course-disclaimer"><span class="course-disclaimer-mark" aria-hidden="true">i</span><p>Абонементы доступны в Москве: 3 сеанса — скидка 10%, 6 — 15%, 9 — 20%. В Брянске абонементов нет. Для комбинированных занятий показана минимальная стоимость; итоговая цена зависит от согласованной длительности.</p></div>
+        <div class="course-disclaimer"><span class="course-disclaimer-mark" aria-hidden="true">i</span><p>Названия — примеры для макета; реальных видеофайлов и цен пока нет. Форма не передаёт и не сохраняет данные, а кнопка оплаты только имитирует результат.</p></div>
       </section>
 
       <section class="goods-section" id="goods" aria-labelledby="goods-title">
@@ -338,21 +317,13 @@
                 </select>
               </label>
             </div>
-            <div class="form-row" id="request-details-row">
+            <div class="form-row form-row--single" id="request-details-row">
               <label class="form-field" for="request-duration">Длительность
                 <select id="request-duration" name="duration">
                   <option value="30">До 30 минут</option>
                   <option value="60">До 60 минут</option>
                   <option value="90">До 90 минут</option>
                   <option value="120">До 120 минут</option>
-                </select>
-              </label>
-              <label class="form-field" for="request-course">Вариант
-                <select id="request-course" name="course">
-                  <option value="single">Разовый сеанс</option>
-                  <option value="course-1">Курс 1 · 3 сеанса</option>
-                  <option value="course-2">Курс 2 · 6 сеансов</option>
-                  <option value="course-3">Курс 3 · 9 сеансов</option>
                 </select>
               </label>
             </div>
@@ -367,31 +338,46 @@
       </section>
     </main>
 
-    <dialog class="course-demo-dialog" id="course-demo-dialog" aria-labelledby="course-demo-title">
+    <dialog class="course-demo-dialog" id="product-checkout-dialog" aria-labelledby="product-checkout-title">
       <div class="course-demo-dialog-inner">
-        <button class="course-demo-close" type="button" data-course-demo-close aria-label="Закрыть окно">×</button>
-        <p class="eyebrow">Демо-сценарий</p>
-        <h2 id="course-demo-title">Покупка курса</h2>
-        <p class="course-demo-summary" id="course-demo-summary" aria-live="polite"></p>
-        <section class="course-demo-step" id="course-demo-start">
-          <p><strong>Это только демонстрация.</strong> Оплата, заказ и реальная доставка здесь не выполняются. Нажмите кнопку, чтобы условно завершить покупку и увидеть тестовые варианты получения файла.</p>
+        <button class="course-demo-close" type="button" data-product-checkout-close aria-label="Закрыть окно">×</button>
+        <p class="eyebrow">Демо-покупка</p>
+        <h2 id="product-checkout-title">Оформление материала</h2>
+        <p class="course-demo-summary" id="product-checkout-summary" aria-live="polite"></p>
+
+        <form class="product-checkout-form" id="product-checkout-form">
+          <label class="form-field" for="product-buyer-name">Как к вам обращаться <span class="optional-label">необязательно</span>
+            <input id="product-buyer-name" name="name" type="text" autocomplete="name" maxlength="60" placeholder="Ваше имя" />
+          </label>
+          <label class="form-field" for="product-buyer-email">Электронная почта
+            <input id="product-buyer-email" name="email" type="email" autocomplete="email" required placeholder="name@example.com" />
+          </label>
+          <p class="product-demo-note">Демо-форма: данные не отправляются и не сохраняются. Реальной оплаты пока нет.</p>
           <div class="course-demo-actions">
-            <button class="button button--dark" type="button" id="course-demo-simulate">Сымитировать покупку</button>
-            <button class="button button--outline" type="button" data-course-demo-close>Отмена</button>
+            <button class="button button--dark" type="submit">Продолжить</button>
+            <button class="button button--outline" type="button" data-product-checkout-close>Отмена</button>
+          </div>
+        </form>
+
+        <section class="course-demo-step" id="product-demo-payment" hidden>
+          <p><strong>Оплата ещё не подключена.</strong> Нажмите ниже, чтобы проверить следующий шаг без списания денег.</p>
+          <div class="course-demo-actions">
+            <button class="button button--dark" type="button" id="product-demo-pay">Сымитировать успешную оплату</button>
+            <button class="button button--outline" type="button" id="product-demo-back">Вернуться к форме</button>
           </div>
         </section>
-        <section class="course-demo-step" id="course-demo-delivery" hidden>
-          <p><strong>Демо-покупка завершена — платёж не выполнялся.</strong> Для проверки сценария используйте файл-пустышку.</p>
-          <h3>Как получить демонстрационный файл?</h3>
+
+        <section class="course-demo-step" id="product-demo-delivery" hidden>
+          <p><strong>Демо-оплата завершена — деньги не списывались.</strong> Выберите, как получить тестовый файл.</p>
           <div class="course-demo-actions">
-            <a class="button button--dark" href="downloads/course-demo-placeholder.txt" download="demo-kurs-placeholder.txt">Скачать файл</a>
-            <button class="button button--outline" type="button" id="course-demo-get-link">Получить ссылку</button>
+            <a class="button button--dark" id="product-demo-download" href="downloads/demo-back-massage.txt" download="demo-back-massage.txt">Скачать файл</a>
+            <button class="button button--outline" type="button" id="product-demo-get-link">Получить ссылку</button>
           </div>
-          <div class="course-demo-link-result" id="course-demo-link-result" hidden>
+          <div class="course-demo-link-result" id="product-demo-link-result" hidden>
             <p>Ссылка на файл-пустышку:</p>
-            <a class="course-demo-file-link" id="course-demo-file-link" href="downloads/course-demo-placeholder.txt">downloads/course-demo-placeholder.txt</a>
-            <button class="course-demo-copy" type="button" id="course-demo-copy-link">Скопировать ссылку</button>
-            <p class="course-demo-link-feedback" id="course-demo-link-feedback" aria-live="polite">Файл является демонстрационной заглушкой и не содержит программы курса.</p>
+            <a class="course-demo-file-link" id="product-demo-file-link" href="downloads/demo-back-massage.txt">downloads/demo-back-massage.txt</a>
+            <button class="course-demo-copy" type="button" id="product-demo-copy-link">Скопировать ссылку</button>
+            <p class="course-demo-link-feedback" id="product-demo-link-feedback" aria-live="polite">Файл — демонстрационная заглушка, видео в нём нет.</p>
           </div>
         </section>
       </div>
